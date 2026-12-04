@@ -29,3 +29,30 @@ for (const stop of stops) {
 }
 
 updateProgress();
+const bar = document.querySelector('progress');
+function syncBar() {
+  bar.value = stops.filter(stop => stop.checked).length;
+}
+syncBar();
+for (const stop of stops) stop.addEventListener('change', syncBar);
+document.querySelector('#reset').addEventListener('click', () => {
+  if (!stops.some(stop => stop.checked) || !confirm('重置这条路线的全部打卡记录？')) return;
+  for (const stop of stops) stop.checked = false;
+  updateProgress();
+  syncBar();
+  try { localStorage.removeItem(key); } catch {}
+});
+document.querySelector('#copy').addEventListener('click', async event => {
+  const button = event.currentTarget;
+  const prompt = document.querySelector('#prompt');
+  try {
+    await navigator.clipboard.writeText(prompt.textContent);
+    button.textContent = '已复制';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(prompt);
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    button.textContent = '已选中，请复制';
+  }
+});
